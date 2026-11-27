@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Paiements">
+<meta name="theme-color" content="#9b1115">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Paiements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Josefin+Sans:wght@400;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#9b1115; --red-dk:#6a080b; --wine:#2a0406;
+    --cream:#fffaf5; --ink:#2a0406; --muted:#8a6a66; --line:#efdcd6;
+    --accent:#a5161b; --accent-soft:#fbe7e6; --err:#c0141a;
+    --script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+    --caps:"Josefin Sans",-apple-system,sans-serif;
+    --serif:"Cormorant Garamond","Didot","Bodoni 72",Georgia,serif;
+  }
+  body.wero{ --accent:#3a0609; --accent-soft:#f1e3e3; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; min-height:100%; color:var(--ink);
+    font:16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif}
+  html{background:var(--red-dk)}
+  body{background:
+      radial-gradient(120% 70% at 85% 0%, rgba(255,255,255,.10), transparent 55%),
+      radial-gradient(90% 60% at 0% 100%, rgba(0,0,0,.25), transparent 60%),
+      linear-gradient(170deg, #ad151a 0%, var(--red) 45%, var(--red-dk) 100%);
+    background-attachment:fixed; min-height:100vh}
+  .wrap{max-width:460px; margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+  header{display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; color:#fff}
+  h1{font:400 54px/1 var(--script); margin:0; letter-spacing:0; position:relative}
+  h1::after{content:"✦"; font:16px/1 sans-serif; position:absolute; right:-22px; top:6px; opacity:.9}
+  .sub{font:400 12px/1 var(--caps); letter-spacing:5px; text-transform:uppercase; opacity:.9; margin:4px 0 0 4px}
+  .icon-btn{border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.08); width:42px; height:42px;
+    border-radius:21px; font-size:20px; color:#fff; position:relative; margin-top:8px}
+  .badge{position:absolute; top:-4px; right:-4px; min-width:20px; height:20px; padding:0 5px;
+    border-radius:10px; background:#fff; color:var(--red); font-size:12px; font-weight:700;
+    display:none; align-items:center; justify-content:center}
+
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid rgba(255,255,255,.45);
+    border-radius:16px; padding:4px; margin-bottom:18px; background:rgba(0,0,0,.12)}
+  .seg button{border:0; background:transparent; padding:14px 8px; border-radius:12px;
+    font:600 14px/1 var(--caps); letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.75); transition:.18s}
+  .seg button.on.esp{background:#fff; color:var(--red)}
+  .seg button.on.wero{background:var(--wine); color:#fff}
+
+  .card{background:var(--cream); border-radius:22px; padding:20px 18px; box-shadow:0 18px 40px rgba(40,0,0,.35)}
+  label.t{display:block; font:600 12px/1 var(--caps); color:var(--muted);
+    text-transform:uppercase; letter-spacing:3px; margin:0 0 10px}
+  .amount{display:flex; align-items:baseline; gap:6px; border-bottom:1.5px solid var(--accent);
+    padding-bottom:4px; margin-bottom:20px}
+  .amount input{flex:1; min-width:0; border:0; background:transparent; outline:none;
+    font:500 56px/1.05 var(--serif); color:var(--ink); padding:0}
+  .amount input::placeholder{color:#d4bfb9}
+  .amount span{font:500 36px/1 var(--serif); color:var(--muted)}
+  input[type=date], input.txt{width:100%; border:1px solid var(--line); background:#fff; border-radius:12px;
+    padding:12px 14px; font-size:17px; color:var(--ink); -webkit-appearance:none; appearance:none; min-height:48px}
+  .row{margin-bottom:20px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:10px 14px; font-size:15px; font-weight:500}
+  .chip.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  #autreBox{margin-top:10px; display:none}
+
+  .go{width:100%; border:0; margin-top:4px; padding:18px; border-radius:14px; background:var(--accent);
+    color:#fff; font:600 14px/1.1 var(--caps); letter-spacing:3px; text-transform:uppercase;
+    transition:transform .1s, opacity .2s}
+  .go:active{transform:scale(.98)}
+  .go:disabled{opacity:.5}
+
+  h2{font:400 34px/1 var(--script); margin:28px 4px 10px; color:#fff}
+  .hist{list-style:none; margin:0; padding:0; border-radius:18px; overflow:hidden;
+    box-shadow:0 12px 30px rgba(40,0,0,.3)}
+  .hist li{display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--cream);
+    border-bottom:1px solid var(--line)}
+  .hist li:last-child{border-bottom:0}
+  .dot{width:10px; height:10px; border-radius:5px; flex:none}
+  .dot.especes{background:#a5161b} .dot.wero{background:var(--wine)}
+  .hist .main{flex:1; min-width:0}
+  .hist .l1{font-weight:600}
+  .hist .l2{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .st{font-size:13px; font-weight:600; white-space:nowrap}
+  .st.ok{color:#2e7d4f} .st.att{color:#c2741d} .st.err{color:var(--err)}
+  .empty{color:var(--muted); font-size:14px; justify-content:center}
+
+  .toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 24px);
+    transform:translate(-50%, 40px); opacity:0; pointer-events:none; background:var(--wine); color:#fff;
+    padding:13px 18px; border:1px solid rgba(255,255,255,.25);
+    border-radius:14px; font-weight:600; max-width:90vw; text-align:center; transition:transform .25s, opacity .25s; z-index:20}
+  .toast.show{transform:translate(-50%,0); opacity:1}
+  .toast.err{background:#fff; color:var(--err)}
+
+  .sheet-bg{position:fixed; inset:0; background:rgba(20,0,0,.5); display:none; z-index:10}
+  .sheet{position:fixed; left:0; right:0; bottom:0; background:var(--cream); border-radius:22px 22px 0 0;
+    padding:20px 18px calc(env(safe-area-inset-bottom) + 20px); max-width:460px; margin:0 auto;
+    transform:translateY(105%); transition:transform .25s; z-index:11}
+  .sheet.open{transform:none}
+  .sheet h3{margin:0 0 14px; font:400 38px/1 var(--script); color:var(--red)}
+  .sheet .row{margin-bottom:14px}
+  .btns{display:flex; gap:10px; margin-top:8px}
+  .btn2{flex:1; border:1px solid var(--line); background:#fff; border-radius:14px; padding:14px;
+    font:600 13px/1 var(--caps); letter-spacing:2px; text-transform:uppercase; color:var(--ink)}
+  .btn2.prim{background:var(--red); color:#fff; border-color:var(--red)}
+  .note{font-size:13px; color:var(--muted); margin-top:12px}
+  .link{background:none; border:0; color:var(--err); font-size:14px; padding:12px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Paiements</h1><div class="sub">Espèces · Wero</div></div>
+    <button class="icon-btn" id="btnReglages" aria-label="Réglages">⚙︎<span class="badge" id="badge"></span></button>
+  </header>
+
+  <div class="seg" role="tablist">
+    <button class="esp" data-mode="especes">Espèces</button>
+    <button class="wero" data-mode="wero">Wero</button>
+  </div>
+
+  <div class="card">
+    <label class="t" for="montant">Montant</label>
+    <div class="amount">
+      <input id="montant" inputmode="decimal" autocomplete="off" placeholder="0,00" enterkeyhint="done">
+      <span>€</span>
+    </div>
+
+    <div class="row">
+      <label class="t" for="date">Date</label>
+      <input type="date" id="date">
+    </div>
+
+    <div class="row">
+      <label class="t">Catégorie</label>
+      <div class="chips" id="chips"></div>
+      <div id="autreBox"><input class="txt" id="precision" placeholder="Préciser (facultatif)" autocomplete="off"></div>
+    </div>
+
+    <button class="go" id="go">Ajouter</button>
+  </div>
+
+  <h2>Dernières saisies</h2>
+  <ul class="hist" id="hist"></ul>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <h3>Réglages</h3>
+  <div class="row">
+    <label class="t" for="cfgUrl">URL du script Google (/exec)</label>
+    <input class="txt" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div class="row">
+    <label class="t" for="cfgCode">Code d'accès</label>
+    <input class="txt" id="cfgCode" placeholder="Le CODE_ACCES du script" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div class="btns">
+    <button class="btn2" id="cfgTest">Tester</button>
+    <button class="btn2 prim" id="cfgSave">Enregistrer</button>
+  </div>
+  <p class="note" id="cfgInfo"></p>
+  <button class="link" id="cfgClear">Effacer l'historique de l'appli</button>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const K = { mode:'p.mode', url:'p.url', code:'p.code', queue:'p.queue', hist:'p.hist' };
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(_){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+  };
+  const LIB = { especes:'Espèces', wero:'Wero' };
+  const CATS = { especes:['Espèces','Cotisation bancaire','Assurance','Autre'],
+                 wero:['Wero','Cotisation bancaire','Assurance','Autre'] };
+  const eur = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
+  const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+  const frDate = iso => { const [y,m,d] = iso.split('-'); return d + '/' + m + '/' + y; };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+  let mode = new URLSearchParams(location.search).get('mode');
+  if (!LIB[mode]) mode = store.get(K.mode, 'especes');
+  let categorie = null;
+
+  function scriptUrl(){ return (store.get(K.url, '') || (window.PAIEMENTS_CONFIG||{}).SCRIPT_URL || '').trim(); }
+  function code(){ return store.get(K.code, ''); }
+
+  /* ---------- Interface ---------- */
+  function setMode(m){
+    mode = m; store.set(K.mode, m);
+    document.body.classList.toggle('wero', m === 'wero');
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    categorie = CATS[m][0];
+    renderChips();
+    $('#go').textContent = 'Ajouter · ' + LIB[m];
+  }
+  function renderChips(){
+    const box = $('#chips'); box.innerHTML = '';
+    CATS[mode].forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (c === categorie ? ' on' : ''); b.textContent = c; b.type = 'button';
+      b.onclick = () => { categorie = c; renderChips(); if (c === 'Autre') $('#precision').focus(); };
+      box.appendChild(b);
+    });
+    $('#autreBox').style.display = categorie === 'Autre' ? 'block' : 'none';
+  }
+  function toast(msg, err){
+    const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast' + (err ? ' err' : ''), 2600);
+  }
+  function renderHist(){
+    const h = store.get(K.hist, []), ul = $('#hist'); ul.innerHTML = '';
+    if (!h.length){ ul.innerHTML = '<li class="empty">Aucune saisie pour l\'instant</li>'; }
+    h.slice(0, 15).forEach(it => {
+      const li = document.createElement('li');
+      const st = it.statut === 'ok' ? ['ok','✓ Enregistré'] : it.statut === 'err' ? ['err','✕ Refusé'] : ['att','⏳ En attente'];
+      const cat = it.categorie + (it.precision ? ' – ' + it.precision : '');
+      li.innerHTML = '<span class="dot '+it.type+'"></span><div class="main"><div class="l1"></div><div class="l2"></div></div><span class="st '+st[0]+'">'+st[1]+'</span>';
+      li.querySelector('.l1').textContent = eur(it.montant) + ' · ' + LIB[it.type];
+      li.querySelector('.l2').textContent = frDate(it.date) + ' · ' + cat + (it.statut === 'err' && it.erreur ? ' · ' + it.erreur : '');
+      ul.appendChild(li);
+    });
+    const q = store.get(K.queue, []).length, b = $('#badge');
+    b.textContent = q; b.style.display = q ? 'flex' : 'none';
+  }
+  function majHist(u, patch){
+    const h = store.get(K.hist, []); const i = h.findIndex(x => x.uid === u);
+    if (i >= 0){ Object.assign(h[i], patch); store.set(K.hist, h); }
+  }
+
+  /* ---------- Envoi ---------- */
+  async function post(payload){
+    const url = scriptUrl();
+    if (!url) throw { config:true, message:'URL du script non renseignée (⚙︎)' };
+    const r = await fetch(url, { method:'POST', redirect:'follow',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    if (!r.ok) throw { message:'Erreur serveur ' + r.status };
+    return r.json();
+  }
+
+  let envoiEnCours = false;
+  async function vider(){
+    if (envoiEnCours) return; envoiEnCours = true;
+    let q = store.get(K.queue, []), envoyes = 0;
+    try{
+      while (q.length){
+        const it = q[0];
+        let res;
+        try { res = await post(Object.assign({ code: code() }, it)); }
+        catch(e){ if (e.config) toast(e.message, true); break; } // pas de réseau : on garde la file
+        if (res.ok){ majHist(it.uid, { statut:'ok' }); envoyes++; }
+        else if (/code d'accès/i.test(res.erreur || '')){ toast("Code d'accès refusé — vérifie les réglages", true); break; }
+        else { majHist(it.uid, { statut:'err', erreur: res.erreur }); toast(res.erreur || 'Refusé', true); }
+        q.shift(); store.set(K.queue, q);
+      }
+    } finally { envoiEnCours = false; renderHist(); }
+    return envoyes;
+  }
+
+  async function ajouter(){
+    const montant = Number(String($('#montant').value).replace(/\s/g,'').replace(',', '.'));
+    const date = $('#date').value;
+    if (!(montant > 0)){ toast('Saisis un montant', true); $('#montant').focus(); return; }
+    if (!date){ toast('Choisis une date', true); return; }
+    const it = { uid: uid(), type: mode, date, montant: Math.round(montant*100)/100, categorie,
+                 precision: categorie === 'Autre' ? $('#precision').value.trim() : '' };
+    const h = store.get(K.hist, []); h.unshift(Object.assign({ statut:'att' }, it)); store.set(K.hist, h.slice(0, 40));
+    const q = store.get(K.queue, []); q.push(it); store.set(K.queue, q);
+    $('#montant').value = ''; $('#precision').value = ''; $('#montant').blur();
+    $('#go').disabled = true; renderHist();
+    const avant = q.length;
+    await vider();
+    $('#go').disabled = false;
+    const reste = store.get(K.queue, []);
+    if (!reste.find(x => x.uid === it.uid)){
+      const fin = store.get(K.hist, []).find(x => x.uid === it.uid);
+      if (fin && fin.statut === 'ok') toast('✓ ' + eur(it.montant) + ' ajouté à Suivi ' + LIB[it.type]);
+    } else if (avant) {
+      toast('Pas de réseau : enregistré, envoi automatique plus tard');
+    }
+  }
+
+  /* ---------- Réglages ---------- */
+  function ouvrirReglages(){
+    $('#cfgUrl').value = scriptUrl(); $('#cfgCode').value = code();
+    const q = store.get(K.queue, []).length;
+    $('#cfgInfo').textContent = q ? q + ' saisie(s) en attente d\'envoi.' : '';
+    $('#sheetBg').style.display = 'block'; requestAnimationFrame(() => $('#sheet').classList.add('open'));
+  }
+  function fermerReglages(){ $('#sheet').classList.remove('open'); setTimeout(() => $('#sheetBg').style.display = 'none', 250); }
+  function sauver(){ store.set(K.url, $('#cfgUrl').value.trim()); store.set(K.code, $('#cfgCode').value.trim()); }
+
+  $('#btnReglages').onclick = ouvrirReglages;
+  $('#sheetBg').onclick = fermerReglages;
+  $('#cfgSave').onclick = () => { sauver(); fermerReglages(); toast('Réglages enregistrés'); vider(); };
+  $('#cfgTest').onclick = async () => {
+    sauver(); $('#cfgInfo').textContent = 'Test en cours…';
+    try { const r = await post({ action:'ping', code: code() });
+          $('#cfgInfo').textContent = r.ok ? '✓ Connexion OK avec le script Google' : '✕ ' + (r.erreur || 'Refusé'); }
+    catch(e){ $('#cfgInfo').textContent = '✕ ' + (e.message || 'Script injoignable (réseau ou URL)'); }
+  };
+  $('#cfgClear').onclick = () => { store.set(K.hist, store.get(K.hist, []).filter(x => x.statut === 'att')); renderHist(); toast('Historique effacé'); };
+
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('#go').onclick = ajouter;
+  $('#montant').addEventListener('keydown', e => { if (e.key === 'Enter') ajouter(); });
+  window.addEventListener('online', vider);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (!$('#date').value) $('#date').value = todayISO(); vider(); } });
+
+  $('#date').value = todayISO();
+  setMode(mode); renderHist(); vider();
+  if (!scriptUrl() || !code()) setTimeout(ouvrirReglages, 400);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
