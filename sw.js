@@ -1,6 +1,6 @@
 // Met l'appli en cache pour qu'elle s'ouvre même sans réseau.
 // Les envois vers Google ne passent jamais par le cache.
-const CACHE = 'paiements-v3';
+const CACHE = 'paiements-v4';
 const POLICES = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 const FICHIERS = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
